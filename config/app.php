@@ -18,7 +18,7 @@ return [
 
     'name' => env('APP_NAME', 'Surabaya Lukman Al Hakim'),
     'nama_instansi' => env('APP_NAMA_INSTANSI', 'SURABAYA LUKMAN AL HAKIM'),
-    'alamat' => env('APP_ALAMAT', 'Jl. Otista Raya Gg. H. Maung No.30, Ciputat - Tangerang Selatan'),
+    'alamat' => env('APP_ALAMAT', 'Jl. Kejawan Putih Tambak VI No.1, Mulyorejo, Surabaya, Jawa Timur 60112'),
     'logo' => env('APP_LOGO', 'logo.png'),
     'logo_dompet_dhuafa' => env('APP_LOGO_DOMPET_DHUAFA', 'logo-dompet-dhuafa.png'),
     'logo_great_edunesia' => env('APP_LOGO_GREAT_EDUNESIA', 'great-edunesia.png'),

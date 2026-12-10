@@ -74,19 +74,6 @@
     };
 
     $logoSchool = $publicSrc(config('app.logo', 'logo.png'));
-    $logoEdunesia = $publicSrc(config('app.logo_great_edunesia', 'great-edunesia.png'));
-    $logoDompet = $publicSrc(config('app.logo_dompet_dhuafa', 'logo-dompet-dhuafa.png'));
-    $ttdUrl = null;
-    foreach ([config('app.ttd_kuitansi', 'ttd.png'), 'ttd.png', 'ttd.jpeg'] as $ttdName) {
-        $ttdPath = public_path(ltrim((string) $ttdName, '/'));
-        if (is_file($ttdPath)) {
-            $ext = strtolower(pathinfo($ttdPath, PATHINFO_EXTENSION));
-            $mime = $ext === 'png' ? 'image/png' : 'image/jpeg';
-            $ttdUrl = 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($ttdPath));
-            break;
-        }
-    }
-    $namaTtd = config('app.nama_ttd_kuitansi', 'Cut Tia Andani, S.Ak.');
     $kelas = trim(($siswa['kelas'] ?? '') . ' ' . ($siswa['jurusan'] ?? '')) ?: '-';
 @endphp
 <!DOCTYPE html>
@@ -108,9 +95,6 @@ body{font-family:Verdana,Arial,Helvetica,sans-serif;font-size:13px;color:#111;ma
 .kop h2{margin:0;font-size:18px;letter-spacing:.02em}
 .kop .alamat{margin-top:4px;font-size:12px}
 .kop img.school{max-height:72px;display:block;margin:auto}
-.kop img.partner{max-height:38px;max-width:84px}
-.partners{width:100%;border-collapse:collapse}
-.partners td{text-align:center;padding:0 4px}
 .double-hr{margin:8px 0 12px}
 .double-hr .bold{height:3px;background:#000}
 .double-hr .thin{height:1px;background:#666;margin-top:2px}
@@ -128,8 +112,6 @@ table.items td.r,table.items th.r{text-align:right}
 table.foot{margin-top:14px}
 table.foot td{vertical-align:top}
 .terbilang{font-style:italic;margin-bottom:14px}
-.ttd img{max-height:70px;margin:8px 0}
-.ttd .nama{text-decoration:underline}
 table.totals td{padding:3px 2px;font-size:13px}
 table.totals td.r{text-align:right}
 table.totals tr.grand td{border-top:1px solid #000;padding-top:6px;font-weight:700}
@@ -153,17 +135,9 @@ table.totals tr.grand td{border-top:1px solid #000;padding-top:6px;font-weight:7
       <td width="18%" align="center">
         <img class="school" src="{{ $logoSchool }}" alt="Surabaya Lukman Al Hakim">
       </td>
-      <td width="54%" class="brand">
+      <td width="82%" class="brand">
         <h2>{{ strtoupper(config('app.nama_instansi', 'SURABAYA LUKMAN AL HAKIM')) }}</h2>
         <div class="alamat">{{ config('app.alamat') }}</div>
-      </td>
-      <td width="28%">
-        <table class="partners">
-          <tr>
-            <td><img class="partner" src="{{ $logoEdunesia }}" alt="Great Edunesia"></td>
-            <td><img class="partner" src="{{ $logoDompet }}" alt="Dompet Dhuafa"></td>
-          </tr>
-        </table>
       </td>
     </tr>
   </table>
@@ -225,14 +199,6 @@ table.totals tr.grand td{border-top:1px solid #000;padding-top:6px;font-weight:7
     <tr>
       <td width="55%">
         <div class="terbilang">{{ $total > 0 ? $terbilang($total) . ' Rupiah' : 'Nol Rupiah' }}</div>
-        <div class="ttd">
-          @if($ttdUrl)
-            <img src="{{ $ttdUrl }}" alt="ttd">
-          @else
-            <br><br><br>
-          @endif
-          <div class="nama">{{ $namaTtd }}</div>
-        </div>
       </td>
       <td width="45%">
         <table class="totals">

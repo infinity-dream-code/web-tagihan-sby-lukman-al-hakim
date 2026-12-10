@@ -5,6 +5,7 @@ require_once __DIR__ . '/../config/database.php';
 class Tagihan
 {
     private $db;
+    private $scctbillColumns = null;
 
     public function __construct()
     {
@@ -207,18 +208,37 @@ class Tagihan
     public function cekTagihanByVAPw($va_number, $password, $tahun_akademik = null)
     {
         $num2nd = $this->stripVa($va_number);
+        $this->logVa('cekTagihanByVAPw start', [
+            'va_number' => $va_number,
+            'num2nd' => $num2nd,
+            'tahun_akademik' => $tahun_akademik,
+        ]);
 
         $stmtUser = $this->db->prepare("SELECT userlogin, kunci FROM sm_user WHERE userlogin = :userlogin LIMIT 1");
         $stmtUser->execute([':userlogin' => $num2nd]);
         $user = $stmtUser->fetch(PDO::FETCH_ASSOC);
-        if (!$user || $user['kunci'] !== sha1($password)) {
+
+        if (!$user) {
+            $this->logVa('cekTagihanByVAPw FAIL user_not_found', ['userlogin' => $num2nd]);
+            return null;
+        }
+
+        if ($user['kunci'] !== sha1($password)) {
+            $this->logVa('cekTagihanByVAPw FAIL password_salah', [
+                'userlogin' => $num2nd,
+                'kunci_db' => $user['kunci'],
+                'kunci_input_sha1' => sha1($password),
+            ]);
             return null;
         }
 
         $siswa = $this->getSiswaByVa($va_number);
         if (!$siswa) {
+            $this->logVa('cekTagihanByVAPw FAIL siswa_not_found', ['nocust' => $num2nd]);
             return null;
         }
+
+        $this->logVa('cekTagihanByVAPw ok', ['nocust' => $num2nd, 'custid' => $siswa['id'] ?? null]);
 
         return $this->attachTagihan($siswa, $va_number, $tahun_akademik);
     }
@@ -289,12 +309,17 @@ class Tagihan
     private function attachTagihan(array $siswa, $va_number, $tahun_akademik = null)
     {
         $num2nd = $siswa['no_cust'];
+        $t0 = microtime(true);
 
-        $sqlSaldo = "SELECT SALDO FROM v_saldo_va WHERE NOCUST = :nocust LIMIT 1";
-        $stmtSaldo = $this->db->prepare($sqlSaldo);
-        $stmtSaldo->execute([':nocust' => $num2nd]);
-        $saldoRow = $stmtSaldo->fetch(PDO::FETCH_ASSOC);
-        $saldo = $saldoRow['SALDO'] ?? 0;
+        $saldo = 0;
+        try {
+            $stmtSaldo = $this->db->prepare("SELECT SALDO FROM v_saldo_va WHERE NOCUST = :nocust LIMIT 1");
+            $stmtSaldo->execute([':nocust' => $num2nd]);
+            $saldoRow = $stmtSaldo->fetch(PDO::FETCH_ASSOC);
+            $saldo = $saldoRow['SALDO'] ?? 0;
+        } catch (Exception $e) {
+            $this->logVa('saldo skip', ['error' => $e->getMessage()]);
+        }
 
         $siswa['va_number'] = $va_number;
         $siswa['saldo'] = $saldo;
@@ -308,37 +333,13 @@ class Tagihan
             $baseFilter .= " AND b.BTA = :tahun_akademik";
         }
 
-        $selectCols = "
-            b.AA, b.CUSTID, b.BILLCD, b.BILLNM AS nama_tagihan, b.BILLAM AS total_tagihan,
-            b.BILLPAID AS billpaid, b.PAYMENTLEFT AS paymentleft,
-            b.BILLAC AS periode, b.BTA AS tahun_akademik_tagihan,
-            b.FTGLTagihan, b.FURUTAN, b.isINSTALLABLE AS isINSTALLABLE,
-            b.PAIDST, b.PAIDDT
-        ";
-
-        $sqlBelum = "
-        SELECT $selectCols
-        FROM scctbill b
-        WHERE $baseFilter AND b.PAIDST = '0' AND b.FSTSBolehBayar = '1'
-        ORDER BY b.FURUTAN ASC
-    ";
-        $stmtBelum = $this->db->prepare($sqlBelum);
         $params = [':custid' => $siswa['id']];
         if ($tahun_akademik) {
             $params[':tahun_akademik'] = $tahun_akademik;
         }
-        $stmtBelum->execute($params);
-        $belumLunas = $stmtBelum->fetchAll(PDO::FETCH_ASSOC);
 
-        $sqlLunas = "
-        SELECT $selectCols
-        FROM scctbill b
-        WHERE $baseFilter AND b.PAIDST = '1' AND b.FSTSBolehBayar = '1'
-        ORDER BY b.PAIDDT DESC, b.FURUTAN ASC
-    ";
-        $stmtLunas = $this->db->prepare($sqlLunas);
-        $stmtLunas->execute($params);
-        $lunas = $stmtLunas->fetchAll(PDO::FETCH_ASSOC);
+        $belumLunas = $this->fetchBills($baseFilter, '0', $params, 'ASC');
+        $lunas = $this->fetchBills($baseFilter, '1', $params, 'DESC');
 
         $aktifItems = $this->groupData($belumLunas);
         $lunasItems = $this->groupData($lunas);
@@ -352,14 +353,48 @@ class Tagihan
             }
         }
 
-        $custid = $siswa['id'];
-        $lunasItems = $this->attachLunasDetails($custid, $lunasItems, $num2nd);
+        // Jangan N+1 query detail per tagihan lunas saat login (bisa ratusan row → timeout).
+        // Detail ringkas dari data bill saja; modal tetap bisa tampil.
+        $lunasItems = $this->attachLightDetails($lunasItems);
+        $tagihanAktif = $this->attachLightDetails($tagihanAktif);
+
+        $this->logVa('attachTagihan timing', [
+            'nocust' => $num2nd,
+            'aktif' => count($tagihanAktif),
+            'lunas' => count($lunasItems),
+            'ms' => (int) ((microtime(true) - $t0) * 1000),
+        ]);
 
         $siswa['tahun_dipilih'] = $tahun_akademik ?: 'Semua Tahun Akademik';
         $siswa['tagihan'] = $tagihanAktif;
         $siswa['tagihan_lunas'] = $lunasItems;
 
         return $siswa;
+    }
+
+    private function attachLightDetails(array $items)
+    {
+        foreach ($items as &$item) {
+            if (!empty($item['detail'])) {
+                continue;
+            }
+            $nominal = (int) ($item['total_tagihan'] ?? 0);
+            if ($nominal <= 0) {
+                $nominal = (int) ($item['sudah_dibayar'] ?? 0);
+            }
+            $item['detail'] = [[
+                'sumber' => 'bill',
+                'akun_detail' => $item['nama_tagihan'] ?: 'Tagihan',
+                'nominal_detail' => $nominal,
+                'trxdate' => $item['PAIDDT'] ?? null,
+                'metode' => ((string) ($item['PAIDST'] ?? '') === '1') ? 'Lunas' : null,
+                'noreff' => $item['periode'] ?? null,
+                'transno' => $item['TRANSNO'] ?? null,
+            ]];
+        }
+        unset($item);
+
+        return $items;
     }
 
     private function groupData(array $rows)
@@ -634,6 +669,80 @@ class Tagihan
             $this->logVa('detail fetch failed', ['error' => $e->getMessage(), 'sql' => $sql]);
             return [];
         }
+    }
+
+    private function scctbillHas($column)
+    {
+        if ($this->scctbillColumns === null) {
+            $this->scctbillColumns = [];
+            try {
+                $rows = $this->db->query('SHOW COLUMNS FROM scctbill')->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($rows as $row) {
+                    $field = $row['Field'] ?? $row['field'] ?? null;
+                    if ($field) {
+                        $this->scctbillColumns[strtolower($field)] = true;
+                    }
+                }
+            } catch (Exception $e) {
+                $this->logVa('SHOW COLUMNS scctbill failed', ['error' => $e->getMessage()]);
+            }
+        }
+
+        return isset($this->scctbillColumns[strtolower($column)]);
+    }
+
+    private function fetchBills($baseFilter, $paidst, array $params, $urutDir = 'ASC')
+    {
+        $hasBillPaid = $this->scctbillHas('BILLPAID');
+        $hasPaymentLeft = $this->scctbillHas('PAYMENTLEFT');
+        $hasFtgl = $this->scctbillHas('FTGLTagihan');
+        $hasUrutan = $this->scctbillHas('FURUTAN');
+        $hasInstallable = $this->scctbillHas('isINSTALLABLE');
+        $hasBolehBayar = $this->scctbillHas('FSTSBolehBayar');
+
+        if ($hasBillPaid) {
+            $billpaidExpr = 'b.BILLPAID';
+        } else {
+            $billpaidExpr = "CASE WHEN b.PAIDST = '1' THEN b.BILLAM ELSE 0 END";
+        }
+
+        if ($hasPaymentLeft) {
+            $paymentLeftExpr = 'b.PAYMENTLEFT';
+        } else {
+            $paymentLeftExpr = "CASE WHEN b.PAIDST = '1' THEN 0 ELSE b.BILLAM END";
+        }
+
+        $ftglExpr = $hasFtgl ? 'b.FTGLTagihan' : 'NULL';
+        $urutExpr = $hasUrutan ? 'b.FURUTAN' : 'NULL';
+        $installExpr = $hasInstallable ? 'b.isINSTALLABLE' : '0';
+
+        $selectCols = "
+            b.AA, b.CUSTID, b.BILLCD, b.BILLNM AS nama_tagihan, b.BILLAM AS total_tagihan,
+            {$billpaidExpr} AS billpaid, {$paymentLeftExpr} AS paymentleft,
+            b.BILLAC AS periode, b.BTA AS tahun_akademik_tagihan,
+            {$ftglExpr} AS FTGLTagihan, {$urutExpr} AS FURUTAN, {$installExpr} AS isINSTALLABLE,
+            b.PAIDST, b.PAIDDT
+        ";
+
+        $where = "$baseFilter AND b.PAIDST = :paidst";
+        if ($hasBolehBayar) {
+            $where .= " AND b.FSTSBolehBayar = '1'";
+        }
+
+        if ($paidst === '1') {
+            $orderBy = $hasUrutan ? 'ORDER BY b.PAIDDT DESC, b.FURUTAN ASC' : 'ORDER BY b.PAIDDT DESC';
+        } else {
+            $orderBy = $hasUrutan ? "ORDER BY b.FURUTAN {$urutDir}" : 'ORDER BY b.AA ASC';
+        }
+
+        $sql = "SELECT $selectCols FROM scctbill b WHERE $where $orderBy";
+        $bind = $params;
+        $bind[':paidst'] = $paidst;
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($bind);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     private function flagInstallable(array $row)
