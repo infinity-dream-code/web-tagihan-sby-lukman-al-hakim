@@ -346,8 +346,13 @@ h1{font-size:1.15rem}
             </button>
           </div>
         </div>
+        <div class="field">
+          <label>Tahun akademik</label>
+          <select id="academic_year" name="academic_year">
+            <option value="all">Semua tahun akademik</option>
+          </select>
+        </div>
       </div>
-      <input type="hidden" name="academic_year" id="academic_year" value="all">
       @if(config('services.turnstile.enabled'))
       <div class="field">
         <label>Verifikasi keamanan <em>*</em></label>
@@ -419,7 +424,16 @@ h1{font-size:1.15rem}
         <div class="divider"></div>
 
         <div class="tbl-bar">
-          <div class="tbl-title">Tagihan aktif — {{ ($academic_year ?? 'all') === 'all' ? 'Semua tahun akademik' : $academic_year }}</div>
+          <div class="tbl-title">Filter tahun akademik</div>
+          <div class="tbl-controls">
+            <select id="filterTahunAkademik" onchange="applyTahunFilter()" aria-label="Filter tahun akademik">
+              <option value="all">Semua tahun akademik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tbl-bar">
+          <div class="tbl-title" id="tagihanTitle">Tagihan aktif — {{ ($academic_year ?? 'all') === 'all' ? 'Semua tahun akademik' : $academic_year }}</div>
           <div class="tbl-controls">
             <select id="tagihanPerPage" onchange="changeTagihanPerPage()" aria-label="Jumlah data">
               <option value="10">10</option>
@@ -440,10 +454,10 @@ h1{font-size:1.15rem}
                 @endunless
                 <th>No</th>
                 <th>Nama tagihan</th>
-                <th>Periode</th>
+                <th>Tahun akademik</th>
                 <th>Nominal</th>
-                <th>Sisa tagihan</th>
-                <th>Sudah dibayar</th>
+                <th>Tanggal bayar</th>
+                <th>Status bayar</th>
                 @unless($viewOnly)
                 <th>Dapat dicicil</th>
                 <th>Bayar</th>
@@ -457,8 +471,9 @@ h1{font-size:1.15rem}
                 $sudahBayar = (int)($tagih['sudah_dibayar'] ?? 0);
                 $totalTagih = (int)($tagih['total_tagihan'] ?? 0);
                 $sisaTagih = (int)($tagih['sisa_tagihan'] ?? max(0, $totalTagih - $sudahBayar));
+                $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
               @endphp
-              <tr data-index="{{ $i }}">
+              <tr data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
                 @unless($viewOnly)
                 <td>
                   <input type="checkbox" class="chk tagihan-checkbox" value="{{ $tagih['AA'] ?? '' }}" data-index="{{ $i }}" {{ $sisaTagih <= 0 ? 'disabled' : '' }} aria-label="Pilih tagihan">
@@ -466,10 +481,10 @@ h1{font-size:1.15rem}
                 @endunless
                 <td>{{ $i+1 }}</td>
                 <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
-                <td>{{ $tagih['periode'] ?: '-' }}</td>
+                <td>{{ $tahunTagih }}</td>
                 <td>Rp {{ number_format($totalTagih, 0, ',', '.') }}</td>
-                <td>Rp {{ number_format($sisaTagih, 0, ',', '.') }}</td>
-                <td>Rp {{ number_format($sudahBayar, 0, ',', '.') }}</td>
+                <td>-</td>
+                <td><span class="badge badge-unpaid">Belum bayar</span></td>
                 @unless($viewOnly)
                 <td>
                   @if($bolehCicil)
@@ -501,28 +516,23 @@ h1{font-size:1.15rem}
             $sudahBayar = (int)($tagih['sudah_dibayar'] ?? 0);
             $totalTagih = (int)($tagih['total_tagihan'] ?? 0);
             $sisaTagih = (int)($tagih['sisa_tagihan'] ?? max(0, $totalTagih - $sudahBayar));
+            $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
           @endphp
-          <article class="bill-card" data-index="{{ $i }}">
+          <article class="bill-card" data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
             <div class="bill-card-top">
-              @if($viewOnly)
-                <span class="badge badge-unpaid">Belum lunas</span>
-              @else
+              <span class="badge badge-unpaid">Belum bayar</span>
+              @unless($viewOnly)
               <label class="bill-check">
                 <input type="checkbox" class="chk tagihan-checkbox" value="{{ $tagih['AA'] ?? '' }}" data-index="{{ $i }}" {{ $sisaTagih <= 0 ? 'disabled' : '' }}> Pilih
               </label>
-              @if($bolehCicil)
-                <span class="badge badge-cicil">Bisa dicicil</span>
-              @else
-                <span class="badge badge-no-cicil">Tidak dicicil</span>
-              @endif
-              @endif
+              @endunless
             </div>
             <h3>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</h3>
             <p class="bill-amount">Rp {{ number_format($totalTagih, 0, ',', '.') }}</p>
             <div class="bill-meta">
-              <span>Periode {{ $tagih['periode'] ?: '-' }}</span>
-              <span>Sisa tagihan Rp {{ number_format($sisaTagih, 0, ',', '.') }}</span>
-              <span>Sudah dibayar Rp {{ number_format($sudahBayar, 0, ',', '.') }}</span>
+              <span>Tahun akademik {{ $tahunTagih }}</span>
+              <span>Tanggal bayar -</span>
+              <span>Status bayar Belum bayar</span>
             </div>
             @unless($viewOnly)
             <div class="bill-pay-row">
@@ -556,7 +566,7 @@ h1{font-size:1.15rem}
         <div class="divider"></div>
 
         <div class="tbl-bar">
-          <div class="tbl-title">Tagihan lunas — {{ ($academic_year ?? 'all') === 'all' ? 'Semua tahun akademik' : $academic_year }}</div>
+          <div class="tbl-title" id="lunasTitle">Tagihan lunas — {{ ($academic_year ?? 'all') === 'all' ? 'Semua tahun akademik' : $academic_year }}</div>
           <div class="tbl-controls">
             <select id="lunasPerPage" onchange="changeLunasPerPage()" aria-label="Jumlah data">
               <option value="10">10</option>
@@ -573,46 +583,49 @@ h1{font-size:1.15rem}
             <thead>
               <tr>
                 <th>No</th>
-                <th>Urutan</th>
                 <th>Nama tagihan</th>
-                <th>Periode</th>
+                <th>Tahun akademik</th>
                 <th>Nominal</th>
-                <th>Tgl bayar</th>
-                <th>Detail</th>
+                <th>Tanggal bayar</th>
+                <th>Status bayar</th>
               </tr>
             </thead>
             <tbody id="lunasTableBody">
               @forelse($result['data']['tagihan_lunas'] ?? [] as $i => $tagih)
-              <tr data-index="{{ $i }}">
+              @php
+                $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
+                $tglBayar = !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('Y-m-d') : '-';
+              @endphp
+              <tr data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
                 <td>{{ $i+1 }}</td>
-                <td>{{ $tagih['FURUTAN'] ?? '-' }}</td>
                 <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
-                <td>{{ $tagih['periode'] ?: '-' }}</td>
+                <td>{{ $tahunTagih }}</td>
                 <td>Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</td>
-                <td>{{ !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('Y-m-d') : '-' }}</td>
-                <td>
-                  <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Lihat</button>
-                </td>
+                <td>{{ $tglBayar }}</td>
+                <td><span class="badge badge-paid">Lunas</span></td>
               </tr>
               @empty
-              <tr><td colspan="7" class="empty-note">Tidak ada tagihan lunas</td></tr>
+              <tr><td colspan="6" class="empty-note">Tidak ada tagihan lunas</td></tr>
               @endforelse
             </tbody>
           </table>
         </div>
         <div class="card-list" id="lunasCardList">
           @forelse($result['data']['tagihan_lunas'] ?? [] as $i => $tagih)
-          <article class="bill-card" data-index="{{ $i }}">
+          @php
+            $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
+            $tglBayar = !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('d M Y') : '-';
+          @endphp
+          <article class="bill-card" data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
             <div class="bill-card-top">
               <span class="badge badge-paid">Lunas</span>
-              <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Detail</button>
             </div>
             <h3>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</h3>
             <p class="bill-amount">Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</p>
             <div class="bill-meta">
-              <span>Periode {{ $tagih['periode'] ?: '-' }}</span>
-              <span>Urutan {{ $tagih['FURUTAN'] ?? '-' }}</span>
-              <span>Bayar {{ !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('d M Y') : '-' }}</span>
+              <span>Tahun akademik {{ $tahunTagih }}</span>
+              <span>Tanggal bayar {{ $tglBayar }}</span>
+              <span>Status bayar Lunas</span>
             </div>
           </article>
           @empty
@@ -642,8 +655,7 @@ h1{font-size:1.15rem}
     </div>
     <div class="modal-body">
       <div class="modal-row"><span class="modal-row-lbl">Nama tagihan</span><span class="modal-row-val" id="mNama"></span></div>
-      <div class="modal-row" id="mTahunRow" hidden><span class="modal-row-lbl">Tahun akademik</span><span class="modal-row-val" id="mTahun"></span></div>
-      <div class="modal-row"><span class="modal-row-lbl">Periode</span><span class="modal-row-val" id="mPeriode"></span></div>
+      <div class="modal-row"><span class="modal-row-lbl">Tahun akademik</span><span class="modal-row-val" id="mTahun"></span></div>
       <div class="modal-row"><span class="modal-row-lbl">Tgl bayar</span><span class="modal-row-val" id="mPaidDt"></span></div>
       <div id="mDetailTable"></div>
     </div>
@@ -1016,17 +1028,54 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const preselectedYear = @json(old('academic_year', $academic_year ?? 'all'));
   const s = document.getElementById('academic_year');
-  if (s && !s.value) s.value = 'all';
+  if (s) {
+    fetch('/list-tahun-akademik')
+      .then(r => r.json())
+      .then(data => {
+        const current = s.value || preselectedYear || 'all';
+        s.innerHTML = '';
+        const def = document.createElement('option');
+        def.value = 'all';
+        def.textContent = 'Semua tahun akademik';
+        s.appendChild(def);
+        if (data.status && Array.isArray(data.data)) {
+          data.data.forEach(item => {
+            const val = item.thn_aka || item.tahun || item.name || '';
+            if (!val) return;
+            const o = document.createElement('option');
+            o.value = val;
+            o.textContent = val;
+            s.appendChild(o);
+          });
+        }
+        s.value = [...s.options].some(o => o.value === current) ? current : 'all';
+      })
+      .catch(() => {
+        if (!s.value) s.value = 'all';
+      });
+  }
+
   initTagihanPagination();
   initLunasPagination();
 });
 
 window.onload = initTurnstile;
 
+let tahunFilter = 'all';
+
+function tahunOf(el) {
+  return String(el?.getAttribute('data-tahun') || '').trim() || '-';
+}
+
 function getRows(id) {
   const el = document.getElementById(id);
-  return el ? Array.from(el.querySelectorAll('tr[data-index]')) : [];
+  if (!el) return [];
+  return Array.from(el.querySelectorAll('tr[data-index]')).filter(r => {
+    if (tahunFilter === 'all') return true;
+    return tahunOf(r) === tahunFilter;
+  });
 }
 
 function syncCards(tableBodyId, rows) {
@@ -1035,8 +1084,62 @@ function syncCards(tableBodyId, rows) {
   const vis = {};
   rows.forEach(r => { vis[r.dataset.index] = r.style.display; });
   cardList.querySelectorAll('[data-index]').forEach(c => {
+    const matchFilter = tahunFilter === 'all' || tahunOf(c) === tahunFilter;
+    if (!matchFilter) {
+      c.style.display = 'none';
+      return;
+    }
     c.style.display = Object.prototype.hasOwnProperty.call(vis, c.dataset.index) ? vis[c.dataset.index] : 'none';
   });
+}
+
+function initTahunFilterOptions() {
+  const sel = document.getElementById('filterTahunAkademik');
+  if (!sel) return;
+  const years = new Set();
+  [...tagihanAktif, ...tagihanLunas].forEach(item => {
+    const y = String(item?.tahun_akademik_tagihan || '').trim();
+    if (y) years.add(y);
+  });
+  const sorted = [...years].sort((a, b) => String(b).localeCompare(String(a)));
+  sel.innerHTML = '<option value="all">Semua tahun akademik</option>';
+  sorted.forEach(y => {
+    const o = document.createElement('option');
+    o.value = y;
+    o.textContent = y;
+    sel.appendChild(o);
+  });
+  const pre = @json(($academic_year ?? 'all'));
+  if (pre && pre !== 'all' && [...sel.options].some(o => o.value === pre)) {
+    sel.value = pre;
+    tahunFilter = pre;
+  }
+}
+
+function applyTahunFilter() {
+  const sel = document.getElementById('filterTahunAkademik');
+  tahunFilter = sel?.value || 'all';
+  const label = tahunFilter === 'all' ? 'Semua tahun akademik' : tahunFilter;
+  const aktifTitle = document.getElementById('tagihanTitle');
+  const lunasTitle = document.getElementById('lunasTitle');
+  if (aktifTitle) aktifTitle.textContent = 'Tagihan aktif — ' + label;
+  if (lunasTitle) lunasTitle.textContent = 'Tagihan lunas — ' + label;
+
+  document.querySelectorAll('#tagihanTableBody tr[data-index], #tagihanCardList [data-index]').forEach(el => {
+    if (tahunFilter !== 'all' && tahunOf(el) !== tahunFilter) {
+      el.querySelectorAll('.tagihan-checkbox').forEach(cb => {
+        cb.checked = false;
+        const idx = cb.getAttribute('data-index');
+        if (idx != null && typeof setBayarForIndex === 'function') setBayarForIndex(idx, 0, false);
+      });
+    }
+  });
+
+  tagihanPage = 1;
+  lunasPage = 1;
+  initTagihanPagination();
+  initLunasPagination();
+  if (typeof updatePaySummary === 'function') updatePaySummary();
 }
 
 function paginateRows(rows, page, perPage, showAll, infoId, paginationFn, tableBodyId) {
@@ -1073,18 +1176,36 @@ function renderPagination(id, totalPages, totalRows, showAll, getCurrent, goTo) 
   el.innerHTML = h;
 }
 
+function hideAllIndexed(tableBodyId) {
+  const el = document.getElementById(tableBodyId);
+  if (!el) return;
+  el.querySelectorAll('tr[data-index]').forEach(r => { r.style.display = 'none'; });
+  const cardList = document.getElementById(tableBodyId.replace('TableBody', 'CardList'));
+  if (cardList) cardList.querySelectorAll('[data-index]').forEach(c => { c.style.display = 'none'; });
+}
+
 function initTagihanPagination() {
+  hideAllIndexed('tagihanTableBody');
   const rows = getRows('tagihanTableBody');
-  if (rows.length) paginateRows(rows, tagihanPage, tagihanPerPageVal, tagihanAll, 'tagihanInfo', (tp, tr) => renderPagination('tagihanPagination', tp, tr, tagihanAll, () => tagihanPage, 'goToTagihanPage'), 'tagihanTableBody');
+  paginateRows(rows, tagihanPage, tagihanPerPageVal, tagihanAll, 'tagihanInfo', (tp, tr) => renderPagination('tagihanPagination', tp, tr, tagihanAll, () => tagihanPage, 'goToTagihanPage'), 'tagihanTableBody');
 }
 
 function initLunasPagination() {
+  hideAllIndexed('lunasTableBody');
   const rows = getRows('lunasTableBody');
-  if (rows.length) paginateRows(rows, lunasPage, lunasPerPageVal, lunasAll, 'lunasInfo', (tp, tr) => renderPagination('lunasPagination', tp, tr, lunasAll, () => lunasPage, 'goToLunasPage'), 'lunasTableBody');
+  paginateRows(rows, lunasPage, lunasPerPageVal, lunasAll, 'lunasInfo', (tp, tr) => renderPagination('lunasPagination', tp, tr, lunasAll, () => lunasPage, 'goToLunasPage'), 'lunasTableBody');
 }
 
-function goToTagihanPage(p) { tagihanPage = p; paginateRows(getRows('tagihanTableBody'), tagihanPage, tagihanPerPageVal, tagihanAll, 'tagihanInfo', (tp, tr) => renderPagination('tagihanPagination', tp, tr, tagihanAll, () => tagihanPage, 'goToTagihanPage'), 'tagihanTableBody'); }
-function goToLunasPage(p) { lunasPage = p; paginateRows(getRows('lunasTableBody'), lunasPage, lunasPerPageVal, lunasAll, 'lunasInfo', (tp, tr) => renderPagination('lunasPagination', tp, tr, lunasAll, () => lunasPage, 'goToLunasPage'), 'lunasTableBody'); }
+function goToTagihanPage(p) {
+  tagihanPage = p;
+  hideAllIndexed('tagihanTableBody');
+  paginateRows(getRows('tagihanTableBody'), tagihanPage, tagihanPerPageVal, tagihanAll, 'tagihanInfo', (tp, tr) => renderPagination('tagihanPagination', tp, tr, tagihanAll, () => tagihanPage, 'goToTagihanPage'), 'tagihanTableBody');
+}
+function goToLunasPage(p) {
+  lunasPage = p;
+  hideAllIndexed('lunasTableBody');
+  paginateRows(getRows('lunasTableBody'), lunasPage, lunasPerPageVal, lunasAll, 'lunasInfo', (tp, tr) => renderPagination('lunasPagination', tp, tr, lunasAll, () => lunasPage, 'goToLunasPage'), 'lunasTableBody');
+}
 
 function changeTagihanPerPage() { tagihanPerPageVal = parseInt(document.getElementById('tagihanPerPage').value); tagihanPage = 1; tagihanAll = false; initTagihanPagination(); }
 function changeLunasPerPage() { lunasPerPageVal = parseInt(document.getElementById('lunasPerPage').value); lunasPage = 1; lunasAll = false; initLunasPagination(); }
@@ -1117,8 +1238,6 @@ function formatExpDate(value) {
 }
 
 function showLunasDetail(index) {
-  const tahunRow = document.getElementById('mTahunRow');
-  if (tahunRow) tahunRow.hidden = true;
   showDetailModal(tagihanLunas[index] || {});
 }
 
@@ -1221,8 +1340,6 @@ function copyText(text, message) {
 function showDetailModal(tagihan) {
   document.getElementById('mNama').textContent = tagihan.nama_tagihan ? tagihan.nama_tagihan.toLowerCase().replace(/_/g,' ').replace(/\b\w/g, l => l.toUpperCase()) : '-';
   document.getElementById('mTahun').textContent = tagihan.tahun_akademik_tagihan || '-';
-  const periodeEl = document.getElementById('mPeriode');
-  if (periodeEl) periodeEl.textContent = tagihan.periode || '-';
   const paidEl = document.getElementById('mPaidDt');
   if (paidEl) paidEl.textContent = formatExpDate(tagihan.PAIDDT || tagihan.paiddt || null);
   let details = Array.isArray(tagihan.detail) ? tagihan.detail.slice() : [];
@@ -1231,7 +1348,7 @@ function showDetailModal(tagihan) {
       sumber: 'tran',
       trxdate: tagihan.PAIDDT || tagihan.paiddt || '-',
       metode: 'Lunas',
-      noreff: tagihan.periode || '-',
+      noreff: tagihan.tahun_akademik_tagihan || '-',
       akun_detail: tagihan.nama_tagihan || 'Pembayaran',
       nominal_detail: tagihan.total_tagihan || tagihan.sudah_dibayar || 0
     }];
@@ -1290,6 +1407,13 @@ document.getElementById('billForm').addEventListener('submit', e => {
 
 const tagihanAktif = @json(isset($result['data']['tagihan']) ? $result['data']['tagihan'] : []);
 const tagihanLunas = @json(isset($result['data']['tagihan_lunas']) ? $result['data']['tagihan_lunas'] : []);
+initTahunFilterOptions();
+if (tahunFilter !== 'all') {
+  tagihanPage = 1;
+  lunasPage = 1;
+  initTagihanPagination();
+  initLunasPagination();
+}
 const siswaBayar = {
   id: @json($result['data']['id'] ?? null),
   nama: @json($result['data']['nama'] ?? ''),
@@ -1757,8 +1881,7 @@ function showPaymentModal() {
     const readonly = cicil ? '' : 'readonly';
     rows += `<tr>
       <td>${billName(i.nama_tagihan)}</td>
-      <td>${esc(i.tahun_akademik_tagihan || siswaBayar.tahun_akademik || '-')}</td>
-      <td>${esc(formatPeriode(i.periode))}</td>
+      <td>${esc(i.tahun_akademik_tagihan || '-')}</td>
       <td class="cicil"><span class="badge ${cicil ? 'badge-cicil' : 'badge-no-cicil'}">${cicil ? 'Ya' : 'Tidak'}</span></td>
       <td class="num">${formatRp(i.total_tagihan)}</td>
       <td class="num">${formatRp(sudah)}</td>
@@ -1778,8 +1901,7 @@ function showPaymentModal() {
         <thead>
           <tr>
             <th>Nama tagihan</th>
-            <th>Tahun aka</th>
-            <th>Periode</th>
+            <th>Tahun akademik</th>
             <th>Cicil</th>
             <th>Nominal</th>
             <th>Sudah dibayar</th>

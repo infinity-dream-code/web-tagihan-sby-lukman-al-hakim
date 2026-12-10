@@ -78,7 +78,10 @@ class TagihanController extends Controller
             'academic_year' => 'nullable|string'
         ]);
 
-        $academicYear = 'all';
+        $academicYear = trim((string) $request->input('academic_year', 'all'));
+        if ($academicYear === '') {
+            $academicYear = 'all';
+        }
 
         $payload = [
             'va' => self::normalizeVa($request->no_cust),
