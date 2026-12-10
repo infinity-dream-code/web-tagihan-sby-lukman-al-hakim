@@ -1,12 +1,12 @@
-/* Al-Syukro PWA service worker */
-const CACHE_VERSION = 'al-syukro-v1';
+/* Surabaya Lukman Al Hakim PWA service worker */
+const CACHE_VERSION = 'sby-lukman-al-hakim-v1';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_URLS = [
   OFFLINE_URL,
   '/manifest.webmanifest',
-  '/icon.png',
+  '/logo.png',
 ];
 
 self.addEventListener('install', (event) => {

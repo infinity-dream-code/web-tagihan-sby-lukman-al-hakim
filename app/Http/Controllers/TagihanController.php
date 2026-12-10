@@ -24,7 +24,7 @@ class TagihanController extends Controller
     {
         $va = preg_replace('/\s+/', '', (string) $va);
 
-        if (preg_match('/^(96240|797783|757777|797766|751000)(\d+)$/', $va, $m)) {
+        if (preg_match('/^(751011|96240|797783|757777|797766|751000)(\d+)$/', $va, $m)) {
             $va = $m[2];
         }
 
@@ -41,9 +41,9 @@ class TagihanController extends Controller
             return '-';
         }
 
-        // VA 16 digit: prefix 96240 (5) + NIS dipad kiri 0 sampai 11 digit
-        // contoh NIS 12345 → 9624000000012345
-        return '96240'.str_pad($n, 11, '0', STR_PAD_LEFT);
+        // VA 16 digit: prefix 751011 (6) + NIS dipad kiri 0 sampai 10 digit
+        // contoh NIS 12345 → 7510110000012345
+        return '751011'.str_pad($n, 10, '0', STR_PAD_LEFT);
     }
 
     public function cek(Request $request)

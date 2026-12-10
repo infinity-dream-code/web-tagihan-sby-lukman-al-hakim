@@ -16,10 +16,10 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Al-Syukro'),
-    'nama_instansi' => env('APP_NAMA_INSTANSI', 'AL SYUKRO UNIVERSAL'),
+    'name' => env('APP_NAME', 'Surabaya Lukman Al Hakim'),
+    'nama_instansi' => env('APP_NAMA_INSTANSI', 'SURABAYA LUKMAN AL HAKIM'),
     'alamat' => env('APP_ALAMAT', 'Jl. Otista Raya Gg. H. Maung No.30, Ciputat - Tangerang Selatan'),
-    'logo' => env('APP_LOGO', 'icon.png'),
+    'logo' => env('APP_LOGO', 'logo.png'),
     'logo_dompet_dhuafa' => env('APP_LOGO_DOMPET_DHUAFA', 'logo-dompet-dhuafa.png'),
     'logo_great_edunesia' => env('APP_LOGO_GREAT_EDUNESIA', 'great-edunesia.png'),
     'ttd_kuitansi' => env('APP_TTD_KUITANSI', 'ttd.png'),

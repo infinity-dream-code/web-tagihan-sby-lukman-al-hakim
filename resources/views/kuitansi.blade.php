@@ -73,7 +73,7 @@
         return '/' . $file;
     };
 
-    $logoSchool = $publicSrc(config('app.logo', 'icon.png'));
+    $logoSchool = $publicSrc(config('app.logo', 'logo.png'));
     $logoEdunesia = $publicSrc(config('app.logo_great_edunesia', 'great-edunesia.png'));
     $logoDompet = $publicSrc(config('app.logo_dompet_dhuafa', 'logo-dompet-dhuafa.png'));
     $ttdUrl = null;
@@ -94,7 +94,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bukti Pembayaran {{ $siswa['nama'] ?? '' }} | Al-Syukro</title>
+<title>Bukti Pembayaran {{ $siswa['nama'] ?? '' }} | Surabaya Lukman Al Hakim</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:Verdana,Arial,Helvetica,sans-serif;font-size:13px;color:#111;margin:0;background:#f3f4f6}
@@ -137,6 +137,7 @@ table.totals tr.grand td{border-top:1px solid #000;padding-top:6px;font-weight:7
   body{background:#fff}
   .sheet{box-shadow:none;margin:0;max-width:none;padding:0}
   .actions{display:none}
+  /* Cetak A4 — lebar sheet layar 800px ≈ lebar A4 */
   @page{size:A4;margin:12mm}
 }
 </style>
@@ -150,10 +151,10 @@ table.totals tr.grand td{border-top:1px solid #000;padding-top:6px;font-weight:7
   <table class="kop">
     <tr>
       <td width="18%" align="center">
-        <img class="school" src="{{ $logoSchool }}" alt="Al Syukro Universal">
+        <img class="school" src="{{ $logoSchool }}" alt="Surabaya Lukman Al Hakim">
       </td>
       <td width="54%" class="brand">
-        <h2>{{ strtoupper(config('app.nama_instansi', 'AL SYUKRO UNIVERSAL')) }}</h2>
+        <h2>{{ strtoupper(config('app.nama_instansi', 'SURABAYA LUKMAN AL HAKIM')) }}</h2>
         <div class="alamat">{{ config('app.alamat') }}</div>
       </td>
       <td width="28%">

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Cek & Bayar Tagihan - Al-Syukro",
-  "short_name": "Al-Syukro",
-  "description": "Cek dan bayar tagihan siswa Al-Syukro",
+  "name": "Cek & Bayar Tagihan - Surabaya Lukman Al Hakim",
+  "short_name": "Lukman Al Hakim",
+  "description": "Cek dan bayar tagihan siswa Surabaya Lukman Al Hakim",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -21,13 +21,13 @@
   ],
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "/logo.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.png",
+      "src": "/logo.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "maskable"

@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Cek Tagihan | Al-Syukro</title>
+<title>Cek Tagihan | Surabaya Lukman Al Hakim</title>
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="description" content="Cek tagihan siswa Al-Syukro">
+<meta name="description" content="Cek tagihan siswa Surabaya Lukman Al Hakim">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Al-Syukro">
+<meta name="apple-mobile-web-app-title" content="Surabaya Lukman Al Hakim">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-<link rel="icon" type="image/png" href="{{ asset('icon.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('icon.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -305,9 +305,9 @@ h1{font-size:1.15rem}
 <div class="wrap">
   <div class="topbar">
     <div class="brand-wrap">
-      <img src="{{ asset('icon.png') }}" alt="Al-Syukro" class="brand-logo">
+      <img src="{{ asset('logo.png') }}" alt="Surabaya Lukman Al Hakim" class="brand-logo">
       <div>
-        <div class="brand">Al-Syukro</div>
+        <div class="brand">Surabaya Lukman Al Hakim</div>
         <h1>Cek tagihan</h1>
       </div>
     </div>
@@ -652,7 +652,7 @@ h1{font-size:1.15rem}
     @endif
   @endif
 
-  <div class="footer">© {{ date('Y') }} Al-Syukro. All rights reserved.</div>
+  <div class="footer">© {{ date('Y') }} Surabaya Lukman Al Hakim. All rights reserved.</div>
 </div>
 
 <div id="detailModal" class="modal-bg">
@@ -683,7 +683,7 @@ h1{font-size:1.15rem}
 @php
   $guideVa = (isset($result) && !empty($result['status']))
     ? \App\Http\Controllers\TagihanController::formatNova($result['data']['no_cust'] ?? ($result['data']['va_number'] ?? ''))
-    : '96240XXXXXXXXXXX';
+    : '751011XXXXXXXXXX';
   $guideVaBlock = '<br><span class="va-inline">VA PEMBAYARAN '.e($guideVa).'</span>';
   $guideStep = 'Periksa informasi pembayaran, pastikan VA sudah sesuai dengan informasi (cek info nama dan nama tagihan). Kesalahan transfer ke Virtual Account lain bukan tanggung jawab bagian keuangan.';
   $guideNominal = 'Masukkan nominal sesuai dengan nominal yang tertampil (<b>Nominal Pembayaran + 2.000</b>).';
@@ -708,7 +708,7 @@ h1{font-size:1.15rem}
       </div>
 
       <div class="guide-intro">
-        Top up melalui Virtual Account Al Syukro Universal dapat dilakukan melalui berbagai channel pembayaran, antara lain:
+        Top up melalui Virtual Account Surabaya Lukman Al Hakim dapat dilakukan melalui berbagai channel pembayaran, antara lain:
         <ol>
           <li>Bayar Tagihan Virtual Account BCA Syariah</li>
           <li>Transfer Antar Bank via ATM</li>
@@ -850,8 +850,8 @@ h1{font-size:1.15rem}
     </div>
     <div class="modal-body">
       <div class="install-hero">
-        <img src="{{ asset('icon.png') }}" alt="Al-Syukro">
-        <h4>Al-Syukro</h4>
+        <img src="{{ asset('logo.png') }}" alt="Surabaya Lukman Al Hakim">
+        <h4>Surabaya Lukman Al Hakim</h4>
         <p id="installModalText">Pasang aplikasi ke perangkat Anda agar lebih cepat dibuka dan mudah diakses.</p>
       </div>
     </div>
@@ -1634,11 +1634,11 @@ function formatRp(n) {
 function formatNovaDisplay(va) {
   let n = String(va ?? '').replace(/\s+/g, '');
   if (!n || n === '-') return '-';
-  n = n.replace(/^(96240|797783|757777|797766|751000)/, '');
+  n = n.replace(/^(751011|96240|797783|757777|797766|751000)/, '');
   n = n.replace(/^0+/, '') || n;
   if (!n) return '-';
-  // VA 16 digit: 96240 + NIS pad kiri 0 (11 digit) → mis. 12345 → 9624000000012345
-  return '96240' + n.padStart(11, '0');
+  // VA 16 digit: 751011 + NIS pad kiri 0 (10 digit) → mis. 12345 → 7510110000012345
+  return '751011' + n.padStart(10, '0');
 }
 
 function esc(s) {
@@ -1960,7 +1960,7 @@ async function prosesPembayaran() {
           <div class="va-number" id="vaNumberText">${esc(va)}</div>
           <button type="button" class="btn-copy" onclick="copyVa()">Salin nomor VA</button>
           <p class="va-meta">Total: <b>${formatRp(total)}</b></p>
-          <p class="va-help">Bayar ke nomor VA di atas (kode bank 96240).</p>
+          <p class="va-help">Bayar ke nomor VA di atas (kode bank 751011).</p>
         </div>`;
       const actions = document.getElementById('payActions');
       if (actions) {
