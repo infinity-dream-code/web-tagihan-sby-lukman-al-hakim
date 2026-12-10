@@ -425,10 +425,6 @@ h1{font-size:1.15rem}
       <div class="card" id="resultSection">
         <div class="siswa-head">
           <div class="section-title">Data siswa</div>
-          <div class="tbl-controls">
-            <button type="button" class="btn-logout" id="btnLogout" onclick="logoutAkun()">Logout</button>
-            <button type="button" class="btn-showall" id="btnMultiAkun" onclick="openMultiAkunModal()">Multi akun</button>
-          </div>
         </div>
         <div class="student-grid">
           <div class="sf"><label>Nama</label><p>{{ $result['data']['nama'] ?? '-' }}</p></div>
