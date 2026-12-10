@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 (function(){
   try {
@@ -57,27 +57,34 @@ html.dark{
 color-scheme:dark;
 }
 html,body{margin:0}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;transition:background .2s,color .2s}
+body{font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;transition:background .2s,color .2s;-webkit-font-smoothing:antialiased}
 .page-bg{position:fixed;inset:0;pointer-events:none;background:
-  radial-gradient(1200px 420px at 50% -10%, rgba(21,128,61,.16), transparent 60%),
-  radial-gradient(700px 280px at 100% 100%, rgba(21,128,61,.07), transparent 55%)}
+  radial-gradient(1100px 480px at 12% -8%, rgba(21,128,61,.18), transparent 58%),
+  radial-gradient(900px 360px at 92% 8%, rgba(21,128,61,.1), transparent 52%),
+  radial-gradient(700px 280px at 80% 100%, rgba(21,128,61,.08), transparent 55%),
+  linear-gradient(180deg, #eef5f0 0%, var(--bg) 42%, #e8f0eb 100%)}
 html.dark .page-bg{background:
-  radial-gradient(1200px 420px at 50% -10%, rgba(74,222,128,.12), transparent 60%),
-  radial-gradient(700px 280px at 100% 100%, rgba(20,83,45,.35), transparent 55%)}
+  radial-gradient(1100px 480px at 12% -8%, rgba(74,222,128,.14), transparent 58%),
+  radial-gradient(900px 360px at 92% 8%, rgba(20,83,45,.35), transparent 52%),
+  radial-gradient(700px 280px at 80% 100%, rgba(20,83,45,.28), transparent 55%),
+  linear-gradient(180deg, #0a120d 0%, var(--bg) 45%, #0e1a13 100%)}
 .wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:1.25rem 1rem 2.5rem;padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right));padding-bottom:max(2.5rem,env(safe-area-inset-bottom))}
+.wrap.is-login{min-height:calc(100vh - 0px);min-height:calc(100dvh - 0px);display:flex;flex-direction:column}
+.wrap.is-login .footer{margin-top:auto;padding-top:1.5rem}
 .form-grid{display:grid;grid-template-columns:1fr}
+.form-grid .field-span{grid-column:1 / -1}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:10px}
 .brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-logo{height:52px;width:auto;max-width:220px;object-fit:contain;object-position:left center;flex-shrink:0;border-radius:8px;background:#fff}
-.brand{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--text3);text-transform:uppercase;margin-bottom:3px}
-h1{font-size:1.35rem;font-weight:700;color:var(--text);line-height:1.25;margin:0}
-.theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);font-size:13px;color:var(--text2);cursor:pointer;transition:background .15s,border .15s;flex-shrink:0}
-.theme-btn:hover{background:var(--surface2)}
+.brand-logo{height:52px;width:auto;max-width:220px;object-fit:contain;object-position:left center;flex-shrink:0;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(19,38,26,.08);padding:2px}
+.brand{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--text3);text-transform:uppercase;margin-bottom:3px}
+h1{font-size:1.4rem;font-weight:800;color:var(--text);line-height:1.2;margin:0;letter-spacing:-.02em}
+.theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--surface);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:background .15s,border .15s,transform .15s;flex-shrink:0;box-shadow:0 1px 2px rgba(19,38,26,.04)}
+.theme-btn:hover{background:var(--surface2);transform:translateY(-1px)}
 .theme-label{white-space:nowrap}
 .topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.install-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border2);background:var(--accent-soft);font-size:13px;font-weight:600;color:var(--accent);cursor:pointer;transition:background .15s,border .15s;flex-shrink:0}
+.install-btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid transparent;background:var(--accent-soft);font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;transition:background .15s,border .15s,transform .15s;flex-shrink:0}
 .install-btn.is-hidden{display:none !important}
-.install-btn:hover{background:var(--border)}
+.install-btn:hover{background:var(--border);transform:translateY(-1px)}
 .install-hero{text-align:center;padding:.35rem 0 .2rem}
 .install-hero img{width:72px;height:72px;border-radius:16px;object-fit:cover;margin:0 auto .9rem;display:block;background:#fff}
 .install-hero h4{margin:0 0 .45rem;font-size:1.05rem;font-weight:700;color:var(--text)}
@@ -86,26 +93,32 @@ h1{font-size:1.35rem;font-weight:700;color:var(--text);line-height:1.25;margin:0
 .btn-install-now:hover{background:var(--accent-h)}
 .btn-install-now:disabled{opacity:.65;cursor:not-allowed}
 html.dark .btn-install-now{color:#052e16}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.35rem 1.2rem;margin-bottom:1rem;box-shadow:0 10px 28px rgba(19,38,26,.05)}
-.section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:1.15rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.35rem 1.2rem;margin-bottom:1rem;box-shadow:0 12px 36px rgba(19,38,26,.06)}
+#akunCard{max-width:560px;margin-left:auto;margin-right:auto;animation:cardIn .45s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.login-head{margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.login-head .section-title{margin:0 0 .35rem;padding:0;border:none}
+.login-head p{margin:0;font-size:13px;color:var(--text2);line-height:1.45}
+.section-title{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:1.15rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
 .field{margin-bottom:1rem}
 .field label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:7px}
 .field label em{color:var(--danger);font-style:normal}
-.field input,.field select{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background-color:var(--surface2);color:var(--text);font-size:16px;outline:none;transition:border .15s,background .15s,box-shadow .15s}
+.field input,.field select{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid var(--border2);background-color:var(--surface2);color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border .15s,background .15s,box-shadow .15s}
 .pw-wrap{position:relative}
 .pw-wrap input{padding-right:48px}
 .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .pw-toggle:hover{color:var(--text);background:var(--surface)}
 .field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b8173' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:16px;padding-right:40px}
 html.dark .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2387a090' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")}
-.field input:focus,.field select:focus{border-color:var(--accent);background-color:var(--surface);box-shadow:0 0 0 4px rgba(21,128,61,.12)}
+.field input:focus,.field select:focus{border-color:var(--accent);background-color:var(--surface);box-shadow:0 0 0 4px rgba(21,128,61,.14)}
 .field input::placeholder{color:var(--text3)}
 .field select option{background:var(--surface);color:var(--text)}
 .turnstile-area{display:flex;justify-content:center;padding:.35rem 0;overflow-x:auto;max-width:100%}
-.submit-btn{width:100%;min-height:50px;padding:13px 16px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:1.15rem;transition:background .15s,transform .15s}
-.submit-btn:hover{background:var(--accent-h)}
+.submit-btn{width:100%;min-height:52px;padding:13px 16px;border-radius:14px;border:none;background:linear-gradient(180deg, #16a34a 0%, var(--accent) 100%);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:1.25rem;transition:background .15s,transform .15s,box-shadow .15s;box-shadow:0 8px 20px rgba(21,128,61,.28)}
+.submit-btn:hover{background:linear-gradient(180deg, #15803d 0%, var(--accent-h) 100%);transform:translateY(-1px);box-shadow:0 10px 24px rgba(21,128,61,.32)}
 .submit-btn:active{transform:scale(.99)}
-html.dark .submit-btn{color:#052e16}
+html.dark .submit-btn{color:#052e16;background:linear-gradient(180deg, #4ade80 0%, #22c55e 100%);box-shadow:0 8px 20px rgba(74,222,128,.2)}
+html.dark .submit-btn:hover{background:linear-gradient(180deg, #86efac 0%, #4ade80 100%)}
 .divider{border:none;border-top:1px solid var(--border);margin:1.35rem 0}
 .student-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.15rem}
 .sf{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:11px 12px}
@@ -265,16 +278,19 @@ html.dark .guide-warn{background:#431407;border-color:#7c2d12;color:#fdba74}
 .guide-sec .va-inline{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;color:var(--accent)}
 .btn-copy{min-height:36px;padding:6px 12px;border-radius:9px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0}
 .btn-copy:hover{background:var(--surface2)}
-.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:1.5rem;padding-bottom:.5rem}
+.footer{text-align:center;font-size:12px;color:var(--text3);margin-top:1.5rem;padding-bottom:.5rem;letter-spacing:.01em}
 .scroll-top{position:fixed;bottom:max(1.15rem,env(safe-area-inset-bottom));right:max(1rem,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(19,38,26,.12);z-index:20}
 .scroll-top:hover{background:var(--surface2)}
 .empty-note{text-align:center;padding:1.5rem 1rem;color:var(--text3);font-size:13px}
 @media(min-width:900px){
 .wrap{padding:1.5rem 1.5rem 2.75rem;padding-left:max(1.5rem,env(safe-area-inset-left));padding-right:max(1.5rem,env(safe-area-inset-right))}
-.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.15rem;align-items:end}
+.wrap.is-login{padding-top:2rem}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;align-items:end}
 .form-grid .field{margin-bottom:1rem}
+.form-grid .field-span{grid-column:1 / -1}
 .student-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
 .card{padding:1.5rem 1.45rem}
+#akunCard{padding:1.75rem 1.65rem}
 }
 @media(max-width:720px){
 .tbl-wrap{display:none}
@@ -300,9 +316,12 @@ h1{font-size:1.15rem}
 </style>
 </head>
 <body>
-@php $viewOnly = true; @endphp
+@php
+  $viewOnly = true;
+  $isLoginOnly = !(isset($result) && !empty($result['status']));
+@endphp
 <div class="page-bg"></div>
-<div class="wrap">
+<div class="wrap{{ $isLoginOnly ? ' is-login' : '' }}">
   <div class="topbar">
     <div class="brand-wrap">
       <img src="{{ asset('logo.png') }}" alt="Surabaya Lukman Al Hakim" class="brand-logo">
@@ -330,11 +349,14 @@ h1{font-size:1.15rem}
   <div class="card" id="akunCard" @if(isset($result) && !empty($result['status'])) hidden @endif>
     <form method="POST" action="/" id="billForm">
       @csrf
-      <div class="section-title">Informasi akun</div>
+      <div class="login-head">
+        <div class="section-title">Informasi akun</div>
+        <p>Masukkan NIS dan password untuk melihat tagihan siswa.</p>
+      </div>
       <div class="form-grid">
         <div class="field">
           <label>Nomor Induk Siswa <em>*</em></label>
-          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="Masukkan Nomor Induk Siswa" value="{{ old('no_cust', $va ?? '') }}" required>
+          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="Contoh: 1234567890" value="{{ old('no_cust', $va ?? '') }}" required>
         </div>
         <div class="field">
           <label>Password <em>*</em></label>
@@ -346,7 +368,7 @@ h1{font-size:1.15rem}
             </button>
           </div>
         </div>
-        <div class="field">
+        <div class="field field-span">
           <label>Tahun akademik</label>
           <select id="academic_year" name="academic_year">
             <option value="all">Semua tahun akademik</option>
