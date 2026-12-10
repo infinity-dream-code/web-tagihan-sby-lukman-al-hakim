@@ -74,7 +74,6 @@ class TagihanController extends Controller
     {
         $request->validate([
             'no_cust' => 'required|string',
-            'password' => 'required|string',
             'academic_year' => 'nullable|string'
         ]);
 
@@ -85,39 +84,30 @@ class TagihanController extends Controller
 
         $payload = [
             'va' => self::normalizeVa($request->no_cust),
-            'password' => $request->password,
-            'tahun_akademik' => $academicYear
+            'tahun_akademik' => $academicYear,
         ];
 
         $response = Http::timeout(30)
             ->withoutVerifying()
             ->acceptJson()
             ->asJson()
-            ->post($this->wsUrl('cek-tagihan-pw'), $payload);
-
-        if ($response->status() === 404) {
-            $response = Http::timeout(30)
-                ->withoutVerifying()
-                ->acceptJson()
-                ->asJson()
-                ->post($this->wsUrl('cek-tagihan'), $payload);
-        }
+            ->post($this->wsUrl('cek-tagihan'), $payload);
 
         $body = $response->body();
         $json = $response->json();
         $sqlHint = $this->extractWsSqlError($body);
 
         if (!is_array($json)) {
-            Log::error('WS cek-tagihan-pw invalid response', [
-                'url' => $this->wsUrl('cek-tagihan-pw'),
+            Log::error('WS cek-tagihan invalid response', [
+                'url' => $this->wsUrl('cek-tagihan'),
                 'va' => $payload['va'],
                 'http_status' => $response->status(),
                 'sql_error' => $sqlHint,
                 'body' => substr($body, 0, 2000),
             ]);
         } elseif (empty($json['status'])) {
-            Log::warning('WS cek-tagihan-pw login gagal', [
-                'url' => $this->wsUrl('cek-tagihan-pw'),
+            Log::warning('WS cek-tagihan login gagal', [
+                'url' => $this->wsUrl('cek-tagihan'),
                 'va' => $payload['va'],
                 'http_status' => $response->status(),
                 'status' => $json['status'] ?? null,
@@ -126,7 +116,7 @@ class TagihanController extends Controller
                 'body' => substr($body, 0, 2000),
             ]);
         } else {
-            Log::info('WS cek-tagihan-pw response', [
+            Log::info('WS cek-tagihan response', [
                 'va' => $payload['va'],
                 'http_status' => $response->status(),
                 'status' => $json['status'] ?? null,
@@ -137,7 +127,7 @@ class TagihanController extends Controller
         $result = $this->withNova(is_array($json) ? $json : null, $request->no_cust);
 
         if (empty($result['status'])) {
-            $error = $result['message'] ?? 'VA atau password salah, atau data tidak ditemukan';
+            $error = $result['message'] ?? 'NIS tidak ditemukan';
             if ($sqlHint) {
                 $error = 'Error database WS: '.$sqlHint;
             } elseif (!is_array($json) && $response->failed()) {
@@ -148,7 +138,7 @@ class TagihanController extends Controller
                 'error' => $error,
                 'va' => $request->no_cust,
                 'academic_year' => $academicYear
-            ])->withInput($request->except('password'));
+            ])->withInput();
         }
 
         return $this->renderIndex3AfterLogin($result, $request->no_cust, $academicYear);
