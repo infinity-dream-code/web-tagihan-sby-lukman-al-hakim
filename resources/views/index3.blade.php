@@ -428,9 +428,6 @@ h1{font-size:1.15rem}
               <option value="100">100</option>
             </select>
             <button class="btn-showall" type="button" onclick="showAllTagihan()">Tampilkan semua</button>
-            @if(collect($result['data']['tagihan'] ?? [])->contains(fn ($t) => (int) ($t['sudah_dibayar'] ?? 0) > 0))
-            <button class="btn-detail" type="button" onclick="cetakKuitansiAktif()">Cetak kuitansi</button>
-            @endif
           </div>
         </div>
         <div id="tagihanInfo" class="tbl-info" style="margin-bottom:.75rem"></div>
@@ -447,7 +444,6 @@ h1{font-size:1.15rem}
                 <th>Nominal</th>
                 <th>Sisa tagihan</th>
                 <th>Sudah dibayar</th>
-                <th>Aksi</th>
                 @unless($viewOnly)
                 <th>Dapat dicicil</th>
                 <th>Bayar</th>
@@ -474,11 +470,6 @@ h1{font-size:1.15rem}
                 <td>Rp {{ number_format($totalTagih, 0, ',', '.') }}</td>
                 <td>Rp {{ number_format($sisaTagih, 0, ',', '.') }}</td>
                 <td>Rp {{ number_format($sudahBayar, 0, ',', '.') }}</td>
-                <td>
-                  @if($sudahBayar > 0)
-                    <button type="button" class="btn-detail" onclick="cetakKuitansi({{ $i }}, 'aktif')">Kuitansi</button>
-                  @endif
-                </td>
                 @unless($viewOnly)
                 <td>
                   @if($bolehCicil)
@@ -493,7 +484,7 @@ h1{font-size:1.15rem}
                 @endunless
               </tr>
               @empty
-              <tr><td colspan="{{ $viewOnly ? 7 : 10 }}" class="empty-note">Tidak ada data tersedia</td></tr>
+              <tr><td colspan="{{ $viewOnly ? 6 : 9 }}" class="empty-note">Tidak ada data tersedia</td></tr>
               @endforelse
             </tbody>
           </table>
@@ -533,11 +524,6 @@ h1{font-size:1.15rem}
               <span>Sisa tagihan Rp {{ number_format($sisaTagih, 0, ',', '.') }}</span>
               <span>Sudah dibayar Rp {{ number_format($sudahBayar, 0, ',', '.') }}</span>
             </div>
-            @if($sudahBayar > 0)
-            <div class="btn-detail-row" style="margin-top:.5rem">
-              <button type="button" class="btn-detail" onclick="cetakKuitansi({{ $i }}, 'aktif')">Kuitansi</button>
-            </div>
-            @endif
             @unless($viewOnly)
             <div class="bill-pay-row">
               <span class="bill-meta">Bayar</span>
@@ -579,9 +565,6 @@ h1{font-size:1.15rem}
               <option value="100">100</option>
             </select>
             <button class="btn-showall" type="button" onclick="showAllLunas()">Tampilkan semua</button>
-            @if(!empty($result['data']['tagihan_lunas']))
-            <button class="btn-detail" type="button" onclick="cetakKuitansi()">Cetak semua kuitansi</button>
-            @endif
           </div>
         </div>
         <div id="lunasInfo" class="tbl-info" style="margin-bottom:.75rem"></div>
@@ -608,10 +591,7 @@ h1{font-size:1.15rem}
                 <td>Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</td>
                 <td>{{ !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('Y-m-d') : '-' }}</td>
                 <td>
-                  <div class="btn-detail-row">
-                    <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Lihat</button>
-                    <button type="button" class="btn-detail" onclick="cetakKuitansi({{ $i }})">Kuitansi</button>
-                  </div>
+                  <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Lihat</button>
                 </td>
               </tr>
               @empty
@@ -625,10 +605,7 @@ h1{font-size:1.15rem}
           <article class="bill-card" data-index="{{ $i }}">
             <div class="bill-card-top">
               <span class="badge badge-paid">Lunas</span>
-              <div class="btn-detail-row">
-                <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Detail</button>
-                <button type="button" class="btn-detail" onclick="cetakKuitansi({{ $i }})">Kuitansi</button>
-              </div>
+              <button type="button" class="btn-detail" onclick="showLunasDetail({{ $i }})">Detail</button>
             </div>
             <h3>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</h3>
             <p class="bill-amount">Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</p>
@@ -671,10 +648,6 @@ h1{font-size:1.15rem}
       <div id="mDetailTable"></div>
     </div>
     <div class="modal-foot" style="display:flex;flex-direction:column;gap:8px">
-      <button class="btn-install-now" id="btnDetailKuitansi" onclick="cetakKuitansi(currentLunasIndex)" type="button" hidden>
-        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-        Cetak kuitansi
-      </button>
       <button class="btn-close-full" onclick="closeDetailModal()" type="button">Tutup</button>
     </div>
   </div>
@@ -1143,54 +1116,10 @@ function formatExpDate(value) {
   return y + '-' + m + '-' + day;
 }
 
-let currentLunasIndex = null;
-
 function showLunasDetail(index) {
   const tahunRow = document.getElementById('mTahunRow');
   if (tahunRow) tahunRow.hidden = true;
-  currentLunasIndex = index;
-  const btn = document.getElementById('btnDetailKuitansi');
-  if (btn) btn.hidden = !tagihanLunas[index]?.AA;
   showDetailModal(tagihanLunas[index] || {});
-}
-
-function cetakKuitansiAktif() {
-  const aas = tagihanAktif
-    .filter(t => (parseInt(t?.sudah_dibayar, 10) || 0) > 0)
-    .map(t => t?.AA)
-    .filter(Boolean);
-  if (!aas.length) {
-    Swal.fire({ icon: 'info', title: 'Tidak ada kuitansi', text: 'Belum ada tagihan aktif yang dibayar atau dicicil.', ...swalTheme() });
-    return;
-  }
-  const params = new URLSearchParams({ print: '1', aa: [...new Set(aas)].join(',') });
-  window.open(kuitansiUrl + '?' + params.toString(), '_blank');
-}
-
-function cetakKuitansi(index, source) {
-  const params = new URLSearchParams({ print: '1' });
-  if (index !== undefined && index !== null) {
-    const list = source === 'aktif' ? tagihanAktif : tagihanLunas;
-    const item = list[index] || {};
-    const aa = item.AA;
-    const paid = parseInt(item.sudah_dibayar, 10) || parseInt(item.billpaid, 10) || parseInt(item.BILLPAID, 10) || 0;
-    if (!aa || (source === 'aktif' && paid <= 0)) {
-      Swal.fire({ icon: 'error', title: 'Gagal', text: 'Kuitansi hanya untuk tagihan yang sudah dibayar atau pernah dicicil.', ...swalTheme() });
-      return;
-    }
-    params.set('aa', aa);
-  } else {
-    const aas = [
-      ...tagihanLunas.map(t => t?.AA).filter(Boolean),
-      ...tagihanAktif.filter(t => (parseInt(t?.sudah_dibayar, 10) || 0) > 0).map(t => t?.AA).filter(Boolean),
-    ];
-    if (!aas.length) {
-      Swal.fire({ icon: 'info', title: 'Tidak ada kuitansi', text: 'Belum ada tagihan yang dibayar atau dicicil.', ...swalTheme() });
-      return;
-    }
-    params.set('aa', [...new Set(aas)].join(','));
-  }
-  window.open(kuitansiUrl + '?' + params.toString(), '_blank');
 }
 
 function openGuideModal() {
@@ -1377,7 +1306,6 @@ const generateVaUrl = @json(route('generate-va'));
 const multiAkunTambahUrl = @json(route('multi-akun.tambah'));
 const multiAkunHapusUrl = @json(route('multi-akun.hapus'));
 const ubahPasswordUrl = @json(route('ubah-password'));
-const kuitansiUrl = @json(route('kuitansi'));
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 let multiAkunAccounts = @json(isset($result) && !empty($result['status']) ? ($multiAccounts ?? []) : []);
 

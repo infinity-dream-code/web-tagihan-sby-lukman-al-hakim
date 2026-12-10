@@ -81,7 +81,6 @@ Route::post('/multi-akun/switch', [MultiAccountController::class, 'switch'])->na
 Route::post('/multi-akun/hapus', [MultiAccountController::class, 'hapus'])->name('multi-akun.hapus');
 
 Route::post('/ubah-password', [TagihanController::class, 'ubahPassword'])->name('ubah-password');
-Route::get('/kuitansi', [TagihanController::class, 'kuitansi'])->name('kuitansi');
 
 Route::get('/tagihan/view', [TagihanController::class, 'tagihanView'])->name('tagihan.view');
 

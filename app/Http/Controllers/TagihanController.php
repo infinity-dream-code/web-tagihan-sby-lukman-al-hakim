@@ -564,60 +564,6 @@ class TagihanController extends Controller
         }
     }
 
-    public function kuitansi(Request $request)
-    {
-        $noCust = session('tagihan.active_no_cust');
-        if (!$noCust) {
-            return redirect('/')->with('error', 'Sesi berakhir. Silakan login ulang.');
-        }
-
-        $response = Http::timeout(30)
-            ->withoutVerifying()
-            ->acceptJson()
-            ->asJson()
-            ->post($this->wsUrl('cek-tagihan'), [
-                'va' => $noCust,
-                'tahun_akademik' => 'all',
-            ]);
-
-        $result = $this->withNova($response->json(), $noCust);
-        if (empty($result['status']) || empty($result['data'])) {
-            abort(404, 'Data tagihan tidak ditemukan');
-        }
-
-        $ids = collect(explode(',', (string) $request->query('aa', '')))
-            ->map(fn ($id) => trim($id))
-            ->filter()
-            ->values();
-
-        $lunas = collect($result['data']['tagihan_lunas'] ?? []);
-        $aktifDibayar = collect($result['data']['tagihan'] ?? [])
-            ->filter(function ($item) {
-                $paid = (int) ($item['sudah_dibayar'] ?? $item['billpaid'] ?? $item['BILLPAID'] ?? 0);
-                return $paid > 0;
-            });
-
-        $items = $lunas->concat($aktifDibayar)
-            ->unique(fn ($item) => (string) ($item['AA'] ?? ''))
-            ->when($ids->isNotEmpty(), fn ($c) => $c->filter(fn ($item) => $ids->contains((string) ($item['AA'] ?? ''))))
-            ->values()
-            ->map(function ($item) {
-                if (empty($item['TRANSNO'])) {
-                    $item['TRANSNO'] = collect($item['detail'] ?? [])->pluck('transno')->filter()->first();
-                }
-                return $item;
-            });
-
-        if ($items->isEmpty()) {
-            abort(404, 'Kuitansi tidak ditemukan. Tagihan belum pernah dibayar.');
-        }
-
-        return view('kuitansi', [
-            'siswa' => $result['data'],
-            'items' => $items,
-        ]);
-    }
-
     public function logout(Request $request)
     {
         $request->session()->forget('tagihan');
