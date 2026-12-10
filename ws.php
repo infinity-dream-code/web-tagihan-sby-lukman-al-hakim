@@ -276,8 +276,7 @@ class Tagihan
             c.DESC03 AS jurusan,
             c.DESC04 AS tahun_akademik,
             c.DESC05 AS alamat,
-            c.GENUS AS orangtua,
-            c.LastUpdate AS updated_at
+            c.GENUS AS orangtua
         FROM scctcust c
         WHERE c.NOCUST = :nocust
         LIMIT 1

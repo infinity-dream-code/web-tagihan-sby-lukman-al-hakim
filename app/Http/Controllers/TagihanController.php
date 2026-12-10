@@ -100,13 +100,27 @@ class TagihanController extends Controller
                 ->post($this->wsUrl('cek-tagihan'), $payload);
         }
 
+        $body = $response->body();
         $json = $response->json();
+        $sqlHint = $this->extractWsSqlError($body);
+
         if (!is_array($json)) {
             Log::error('WS cek-tagihan-pw invalid response', [
                 'url' => $this->wsUrl('cek-tagihan-pw'),
                 'va' => $payload['va'],
                 'http_status' => $response->status(),
-                'body' => substr($response->body(), 0, 2000),
+                'sql_error' => $sqlHint,
+                'body' => substr($body, 0, 2000),
+            ]);
+        } elseif (empty($json['status'])) {
+            Log::warning('WS cek-tagihan-pw login gagal', [
+                'url' => $this->wsUrl('cek-tagihan-pw'),
+                'va' => $payload['va'],
+                'http_status' => $response->status(),
+                'status' => $json['status'] ?? null,
+                'message' => $json['message'] ?? null,
+                'sql_error' => $sqlHint,
+                'body' => substr($body, 0, 2000),
             ]);
         } else {
             Log::info('WS cek-tagihan-pw response', [
@@ -117,11 +131,18 @@ class TagihanController extends Controller
             ]);
         }
 
-        $result = $this->withNova($json, $request->no_cust);
+        $result = $this->withNova(is_array($json) ? $json : null, $request->no_cust);
 
         if (empty($result['status'])) {
+            $error = $result['message'] ?? 'VA atau password salah, atau data tidak ditemukan';
+            if ($sqlHint) {
+                $error = 'Error database WS: '.$sqlHint;
+            } elseif (!is_array($json) && $response->failed()) {
+                $error = 'Gagal menghubungi web service tagihan';
+            }
+
             return back()->with([
-                'error' => $result['message'] ?? 'VA atau password salah, atau data tidak ditemukan',
+                'error' => $error,
                 'va' => $request->no_cust,
                 'academic_year' => $academicYear
             ])->withInput($request->except('password'));
@@ -608,5 +629,23 @@ class TagihanController extends Controller
             'Pragma' => 'no-cache',
             'Expires' => '0',
         ]);
+    }
+
+    private function extractWsSqlError(?string $body): ?string
+    {
+        $body = (string) $body;
+        if ($body === '') {
+            return null;
+        }
+
+        if (preg_match('/SQLSTATE\[[^\]]+\]:[^<\r\n]+/i', $body, $m)) {
+            return trim(html_entity_decode(strip_tags($m[0])));
+        }
+
+        if (preg_match('/Unknown column \'[^\']+\' in \'[^\']+\'/i', $body, $m)) {
+            return trim($m[0]);
+        }
+
+        return null;
     }
 }
