@@ -358,6 +358,10 @@ class Tagihan
         $lunasItems = $this->attachLightDetails($lunasItems);
         $tagihanAktif = $this->attachLightDetails($tagihanAktif);
 
+        // Genap: Januari→Juni; Ganjil: Juli→Desember (aktif & lunas).
+        $tagihanAktif = $this->sortTagihanBySemesterMonth($tagihanAktif);
+        $lunasItems = $this->sortTagihanBySemesterMonth($lunasItems);
+
         $this->logVa('attachTagihan timing', [
             'nocust' => $num2nd,
             'aktif' => count($tagihanAktif),
@@ -370,6 +374,78 @@ class Tagihan
         $siswa['tagihan_lunas'] = $lunasItems;
 
         return $siswa;
+    }
+
+    private function sortTagihanBySemesterMonth(array $items): array
+    {
+        usort($items, function ($a, $b) {
+            return $this->tagihanSortKey($a) <=> $this->tagihanSortKey($b);
+        });
+
+        return array_values($items);
+    }
+
+    private function tagihanSortKey(array $item): array
+    {
+        $tahun = trim((string) ($item['tahun_akademik_tagihan'] ?? ''));
+        $yearStart = 0;
+        if (preg_match('/(\d{4})\s*\/\s*(\d{4})/', $tahun, $m)) {
+            $yearStart = (int) $m[1];
+        }
+
+        $upper = strtoupper($tahun);
+        if (strpos($upper, 'GANJIL') !== false) {
+            $sem = 0;
+        } elseif (strpos($upper, 'GENAP') !== false) {
+            $sem = 1;
+        } else {
+            $sem = 9;
+        }
+
+        $month = $this->extractBulanFromNama($item['nama_tagihan'] ?? '');
+        if ($month === null) {
+            $periode = (string) ($item['periode'] ?? '');
+            if (preg_match('/^\d{6}/', $periode)) {
+                $month = (int) substr($periode, 4, 2);
+            } else {
+                $month = 99;
+            }
+        }
+
+        return [
+            -$yearStart,
+            $sem,
+            $month,
+            strtolower((string) ($item['nama_tagihan'] ?? '')),
+            (string) ($item['AA'] ?? ''),
+        ];
+    }
+
+    private function extractBulanFromNama($nama): ?int
+    {
+        $map = [
+            'januari' => 1, 'january' => 1,
+            'februari' => 2, 'february' => 2,
+            'maret' => 3, 'march' => 3,
+            'april' => 4,
+            'mei' => 5, 'may' => 5,
+            'juni' => 6, 'june' => 6,
+            'juli' => 7, 'july' => 7,
+            'agustus' => 8, 'august' => 8,
+            'september' => 9,
+            'oktober' => 10, 'october' => 10,
+            'november' => 11,
+            'desember' => 12, 'december' => 12,
+        ];
+
+        $n = strtolower((string) $nama);
+        foreach ($map as $label => $num) {
+            if (strpos($n, $label) !== false) {
+                return $num;
+            }
+        }
+
+        return null;
     }
 
     private function attachLightDetails(array $items)
