@@ -154,6 +154,13 @@ tbody tr:hover{background:var(--surface2)}
 html.dark .badge-unpaid{background:#450a0a;color:#fca5a5}
 .badge-paid{background:#ecf8ef;color:#15803d}
 html.dark .badge-paid{background:#052e16;color:#86efac}
+.bill-summary{margin-top:1rem;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);max-width:420px;margin-left:auto}
+.bill-summary-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.bill-summary-row:last-child{border-bottom:none}
+.bill-summary-row .lbl{font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--text2);font-size:12px}
+.bill-summary-row .val{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+.bill-summary-row.is-total{background:var(--accent-soft)}
+.bill-summary-row.is-total .lbl,.bill-summary-row.is-total .val{color:var(--accent)}
 .btn-detail{min-height:34px;padding:6px 12px;border-radius:9px;border:1px solid #bbf7d0;color:#15803d;background:transparent;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
 .btn-detail:hover{background:#ecf8ef}
 html.dark .btn-detail{border-color:#14532d;color:#86efac}
@@ -475,11 +482,11 @@ h1{font-size:1.15rem}
                 <th><input type="checkbox" class="chk" id="selectAll" onclick="toggleSelectAll(this)" aria-label="Pilih semua"></th>
                 @endunless
                 <th>No</th>
-                <th>Nama tagihan</th>
                 <th>Tahun akademik</th>
-                <th>Nominal</th>
-                <th>Tanggal bayar</th>
+                <th>Nama tagihan</th>
                 <th>Status bayar</th>
+                <th>Tanggal bayar</th>
+                <th>Nominal</th>
                 @unless($viewOnly)
                 <th>Dapat dicicil</th>
                 <th>Bayar</th>
@@ -502,11 +509,11 @@ h1{font-size:1.15rem}
                 </td>
                 @endunless
                 <td>{{ $i+1 }}</td>
-                <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
                 <td>{{ $tahunTagih }}</td>
-                <td>Rp {{ number_format($totalTagih, 0, ',', '.') }}</td>
-                <td>-</td>
+                <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
                 <td><span class="badge badge-unpaid">Belum bayar</span></td>
+                <td>-</td>
+                <td>Rp {{ number_format($totalTagih, 0, ',', '.') }}</td>
                 @unless($viewOnly)
                 <td>
                   @if($bolehCicil)
@@ -605,11 +612,11 @@ h1{font-size:1.15rem}
             <thead>
               <tr>
                 <th>No</th>
-                <th>Nama tagihan</th>
                 <th>Tahun akademik</th>
-                <th>Nominal</th>
-                <th>Tanggal bayar</th>
+                <th>Nama tagihan</th>
                 <th>Status bayar</th>
+                <th>Tanggal bayar</th>
+                <th>Nominal</th>
               </tr>
             </thead>
             <tbody id="lunasTableBody">
@@ -620,11 +627,11 @@ h1{font-size:1.15rem}
               @endphp
               <tr data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
                 <td>{{ $i+1 }}</td>
-                <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
                 <td>{{ $tahunTagih }}</td>
-                <td>Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</td>
-                <td>{{ $tglBayar }}</td>
+                <td>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</td>
                 <td><span class="badge badge-paid">Lunas</span></td>
+                <td>{{ $tglBayar }}</td>
+                <td>Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</td>
               </tr>
               @empty
               <tr><td colspan="6" class="empty-note">Tidak ada tagihan lunas</td></tr>
@@ -655,6 +662,25 @@ h1{font-size:1.15rem}
           @endforelse
         </div>
         <div id="lunasPagination" class="pagination"></div>
+
+        <div class="bill-summary" id="billSummaryBox">
+          <div class="bill-summary-row">
+            <span class="lbl">Subtotal lunas</span>
+            <span class="val" id="sumLunas">Rp 0</span>
+          </div>
+          <div class="bill-summary-row">
+            <span class="lbl">Subtotal tagihan</span>
+            <span class="val" id="sumTagihan">Rp 0</span>
+          </div>
+          <div class="bill-summary-row">
+            <span class="lbl">Subtotal kekurangan</span>
+            <span class="val" id="sumKekurangan">Rp 0</span>
+          </div>
+          <div class="bill-summary-row is-total">
+            <span class="lbl" id="sumTotalLabel">Total</span>
+            <span class="val" id="sumTotal">Rp 0</span>
+          </div>
+        </div>
       </div>
       <script>setTimeout(()=>{document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'start'})},100);</script>
     @else
@@ -1162,6 +1188,7 @@ function applyTahunFilter() {
   initTagihanPagination();
   initLunasPagination();
   if (typeof updatePaySummary === 'function') updatePaySummary();
+  if (typeof updateBillSummary === 'function') updateBillSummary();
 }
 
 function paginateRows(rows, page, perPage, showAll, infoId, paginationFn, tableBodyId) {
@@ -1429,13 +1456,38 @@ document.getElementById('billForm').addEventListener('submit', e => {
 
 const tagihanAktif = @json(isset($result['data']['tagihan']) ? $result['data']['tagihan'] : []);
 const tagihanLunas = @json(isset($result['data']['tagihan_lunas']) ? $result['data']['tagihan_lunas'] : []);
-initTahunFilterOptions();
-if (tahunFilter !== 'all') {
-  tagihanPage = 1;
-  lunasPage = 1;
-  initTagihanPagination();
-  initLunasPagination();
+
+function billNominal(item) {
+  return parseInt(item?.total_tagihan, 10) || 0;
 }
+
+function filterByTahun(list) {
+  if (tahunFilter === 'all') return list || [];
+  return (list || []).filter(item => String(item?.tahun_akademik_tagihan || '').trim() === tahunFilter);
+}
+
+function updateBillSummary() {
+  const aktif = filterByTahun(tagihanAktif);
+  const lunas = filterByTahun(tagihanLunas);
+  const subLunas = lunas.reduce((s, i) => s + billNominal(i), 0);
+  const subTagihan = aktif.reduce((s, i) => s + billNominal(i), 0);
+  const saldo = parseInt(siswaBayar?.saldo, 10) || 0;
+  const kekurangan = Math.max(0, subTagihan - saldo);
+  const total = subLunas + subTagihan;
+  const label = tahunFilter === 'all' ? 'Total' : ('Total ' + tahunFilter);
+
+  const elLunas = document.getElementById('sumLunas');
+  const elTagihan = document.getElementById('sumTagihan');
+  const elKekurangan = document.getElementById('sumKekurangan');
+  const elTotal = document.getElementById('sumTotal');
+  const elLabel = document.getElementById('sumTotalLabel');
+  if (elLunas) elLunas.textContent = formatRp(subLunas);
+  if (elTagihan) elTagihan.textContent = formatRp(subTagihan);
+  if (elKekurangan) elKekurangan.textContent = formatRp(kekurangan);
+  if (elTotal) elTotal.textContent = formatRp(total);
+  if (elLabel) elLabel.textContent = label;
+}
+
 const siswaBayar = {
   id: @json($result['data']['id'] ?? null),
   nama: @json($result['data']['nama'] ?? ''),
@@ -1447,6 +1499,14 @@ const siswaBayar = {
   jenjang: @json($result['data']['jenjang'] ?? ''),
   saldo: @json($result['data']['saldo'] ?? 0)
 };
+initTahunFilterOptions();
+if (tahunFilter !== 'all') {
+  tagihanPage = 1;
+  lunasPage = 1;
+  initTagihanPagination();
+  initLunasPagination();
+}
+updateBillSummary();
 const viewOnly = @json($viewOnly);
 const generateVaUrl = @json(route('generate-va'));
 const multiAkunTambahUrl = @json(route('multi-akun.tambah'));
