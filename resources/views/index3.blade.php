@@ -143,12 +143,17 @@ th{padding:11px 12px;text-align:left;font-size:11px;font-weight:700;letter-spaci
 td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--surface2)}
-.card-list{display:none;flex-direction:column;gap:10px}
-.bill-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 14px}
-.bill-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card-list{display:none;flex-direction:column;gap:12px}
+.bill-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 2px 8px rgba(19,38,26,.04)}
+.bill-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .bill-card h3{margin:0 0 6px;font-size:15px;font-weight:650;line-height:1.35;color:var(--text)}
 .bill-amount{margin:0 0 8px;font-size:17px;font-weight:700;color:var(--accent)}
 .bill-meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--text3)}
+.bill-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.bill-grid .sf{margin:0}
+.bill-grid .sf.span-2{grid-column:1 / -1}
+.bill-grid .sf .badge{margin-top:2px}
+.bill-grid .sf p.is-amount{color:var(--accent);font-size:15px;font-weight:800}
 .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700}
 .badge-unpaid{background:#fef2f2;color:#b91c1c}
 html.dark .badge-unpaid{background:#450a0a;color:#fca5a5}
@@ -305,6 +310,7 @@ html.dark .guide-warn{background:#431407;border-color:#7c2d12;color:#fdba74}
 .select-all-mobile{display:flex}
 .pay-actions{flex-direction:column}
 .pay-info{grid-template-columns:1fr 1fr}
+.bill-summary{max-width:none;margin-left:0}
 }
 @media(max-width:520px){
 .wrap{padding-top:1rem}
@@ -313,9 +319,11 @@ h1{font-size:1.15rem}
 .theme-label{display:none}
 .theme-btn,.install-btn{padding:0;width:44px}
 .card{padding:1.1rem .95rem;border-radius:16px}
-.student-grid{gap:.55rem}
-.sf{padding:10px}
+.student-grid{grid-template-columns:1fr 1fr;gap:.55rem}
+.sf{padding:10px 11px}
+.sf label{font-size:10px}
 .sf p{font-size:13px}
+.bill-grid{gap:.5rem}
 .tbl-title{font-size:14px;width:100%}
 .modal-bg{align-items:flex-end;padding:0}
 .modal-box{max-width:none;border-radius:18px 18px 0 0;max-height:90vh}
@@ -538,20 +546,20 @@ h1{font-size:1.15rem}
             $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
           @endphp
           <article class="bill-card" data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
+            @unless($viewOnly)
             <div class="bill-card-top">
-              <span class="badge badge-unpaid">Belum bayar</span>
-              @unless($viewOnly)
               <label class="bill-check">
                 <input type="checkbox" class="chk tagihan-checkbox" value="{{ $tagih['AA'] ?? '' }}" data-index="{{ $i }}" {{ $sisaTagih <= 0 ? 'disabled' : '' }}> Pilih
               </label>
-              @endunless
             </div>
-            <h3>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</h3>
-            <p class="bill-amount">Rp {{ number_format($totalTagih, 0, ',', '.') }}</p>
-            <div class="bill-meta">
-              <span>Tahun akademik {{ $tahunTagih }}</span>
-              <span>Tanggal bayar -</span>
-              <span>Status bayar Belum bayar</span>
+            @endunless
+            <div class="bill-grid">
+              <div class="sf"><label>No</label><p>{{ $i+1 }}</p></div>
+              <div class="sf"><label>Status bayar</label><p><span class="badge badge-unpaid">Belum bayar</span></p></div>
+              <div class="sf span-2"><label>Tahun akademik</label><p>{{ $tahunTagih }}</p></div>
+              <div class="sf span-2"><label>Nama tagihan</label><p>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</p></div>
+              <div class="sf"><label>Tanggal bayar</label><p>-</p></div>
+              <div class="sf"><label>Nominal</label><p class="is-amount">Rp {{ number_format($totalTagih, 0, ',', '.') }}</p></div>
             </div>
             @unless($viewOnly)
             <div class="bill-pay-row">
@@ -633,18 +641,16 @@ h1{font-size:1.15rem}
           @forelse($result['data']['tagihan_lunas'] ?? [] as $i => $tagih)
           @php
             $tahunTagih = trim((string) ($tagih['tahun_akademik_tagihan'] ?? '')) ?: '-';
-            $tglBayar = !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('d M Y') : '-';
+            $tglBayar = !empty($tagih['PAIDDT']) ? \Carbon\Carbon::parse($tagih['PAIDDT'])->format('Y-m-d') : '-';
           @endphp
           <article class="bill-card" data-index="{{ $i }}" data-tahun="{{ $tahunTagih }}">
-            <div class="bill-card-top">
-              <span class="badge badge-paid">Lunas</span>
-            </div>
-            <h3>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</h3>
-            <p class="bill-amount">Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</p>
-            <div class="bill-meta">
-              <span>Tahun akademik {{ $tahunTagih }}</span>
-              <span>Tanggal bayar {{ $tglBayar }}</span>
-              <span>Status bayar Lunas</span>
+            <div class="bill-grid">
+              <div class="sf"><label>No</label><p>{{ $i+1 }}</p></div>
+              <div class="sf"><label>Status bayar</label><p><span class="badge badge-paid">Lunas</span></p></div>
+              <div class="sf span-2"><label>Tahun akademik</label><p>{{ $tahunTagih }}</p></div>
+              <div class="sf span-2"><label>Nama tagihan</label><p>{{ ucwords(str_replace('_', ' ', strtolower($tagih['nama_tagihan']))) }}</p></div>
+              <div class="sf"><label>Tanggal bayar</label><p>{{ $tglBayar }}</p></div>
+              <div class="sf"><label>Nominal</label><p class="is-amount">Rp {{ number_format($tagih['total_tagihan'], 0, ',', '.') }}</p></div>
             </div>
           </article>
           @empty
