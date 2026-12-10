@@ -473,7 +473,8 @@ h1{font-size:1.15rem}
             <button class="btn-showall" type="button" onclick="showAllTagihan()">Tampilkan semua</button>
           </div>
         </div>
-        <div id="tagihanInfo" class="tbl-info" style="margin-bottom:.75rem"></div>
+        <div id="tagihanInfo" class="tbl-info" style="margin-bottom:.5rem"></div>
+        <div id="tagihanPagination" class="pagination" style="margin:0 0 .75rem"></div>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -574,7 +575,6 @@ h1{font-size:1.15rem}
           <div class="empty-note">Tidak ada data tersedia</div>
           @endforelse
         </div>
-        <div id="tagihanPagination" class="pagination"></div>
 
         @if(!empty($result['data']['tagihan']))
           @if($viewOnly)
@@ -606,7 +606,8 @@ h1{font-size:1.15rem}
             <button class="btn-showall" type="button" onclick="showAllLunas()">Tampilkan semua</button>
           </div>
         </div>
-        <div id="lunasInfo" class="tbl-info" style="margin-bottom:.75rem"></div>
+        <div id="lunasInfo" class="tbl-info" style="margin-bottom:.5rem"></div>
+        <div id="lunasPagination" class="pagination" style="margin:0 0 .75rem"></div>
         <div class="tbl-wrap">
           <table>
             <thead>
@@ -661,7 +662,6 @@ h1{font-size:1.15rem}
           <div class="empty-note">Tidak ada tagihan lunas</div>
           @endforelse
         </div>
-        <div id="lunasPagination" class="pagination"></div>
 
         <div class="bill-summary" id="billSummaryBox">
           <div class="bill-summary-row">
