@@ -358,12 +358,12 @@ h1{font-size:1.15rem}
       @csrf
       <div class="login-head">
         <div class="section-title">Informasi akun</div>
-        <p>Masukkan NIS untuk melihat tagihan siswa.</p>
+        <p>Masukkan nomor virtual account untuk melihat tagihan siswa.</p>
       </div>
       <div class="form-grid">
         <div class="field">
-          <label>Nomor Induk Siswa <em>*</em></label>
-          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="Contoh: 1234567890" value="{{ old('no_cust', $va ?? '') }}" required>
+          <label>Nomor Virtual Account <em>*</em></label>
+          <input type="text" name="no_cust" id="noCust" inputmode="numeric" autocomplete="username" placeholder="Contoh: 7510111234567890" value="{{ old('no_cust', $va ?? '') }}" required>
         </div>
         <div class="field">
           <label>Tahun akademik</label>
@@ -939,8 +939,8 @@ h1{font-size:1.15rem}
       <form id="multiAkunForm" onsubmit="return submitTambahMultiAkun(event)">
         @csrf
         <div class="field">
-          <label>Nomor Induk Siswa <em>*</em></label>
-          <input type="text" name="no_cust" id="maNoCust" placeholder="Masukkan Nomor Induk Siswa" required autocomplete="username">
+          <label>Nomor Virtual Account <em>*</em></label>
+          <input type="text" name="no_cust" id="maNoCust" placeholder="Masukkan Nomor Virtual Account" required autocomplete="username">
         </div>
         <div class="field">
           <label>Password <em>*</em></label>
